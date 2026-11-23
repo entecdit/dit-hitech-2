@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로또 번호 추천</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#eef3fa;color:#172c40;font-family:system-ui,'Apple SD Gothic Neo','Nanum Gothic',sans-serif}.card{width:min(100%,580px);background:white;padding:44px 28px;border-radius:24px;text-align:center;box-shadow:0 18px 60px #102b4512}.label{font-size:12px;font-weight:800;letter-spacing:.15em;color:#075bcc}h1{margin:12px 0;font-size:clamp(27px,6vw,36px);letter-spacing:-.05em}.intro{color:#4b6073;font-size:15px;line-height:1.7}.results{display:grid;gap:12px;margin:28px 0}.game{padding:12px 8px;border:1px solid #e1e7ef;border-radius:12px}.game-label{font-size:13px;font-weight:750;color:#4b6073;margin-bottom:8px}.numbers{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:78px;align-items:center;margin:0}.ball{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:white;font-size:24px;font-weight:800;box-shadow:inset 0 -4px 0 #00000012}.empty{background:#edf1f6;color:#64748b}.yellow{background:#936300}.blue{background:#0868b0}.red{background:#c33740}.gray{background:#626773}.green{background:#28723b}button{width:100%;border:0;border-radius:12px;background:#075bcc;color:white;padding:17px 20px;font:inherit;font-weight:750;font-size:17px;cursor:pointer}button:hover{background:#0349a8}button:focus-visible{outline:3px solid #b16f00;outline-offset:4px}.status{font-size:14px;color:#4b6073;min-height:24px;margin:16px 0}.note{border-top:1px solid #e1e7ef;padding-top:20px;margin:24px 0 0;color:#546274;font-size:12px;line-height:1.8}@media(max-width:480px){.card{padding:32px 18px}.numbers{gap:5px}.ball{width:clamp(28px,8vw,42px);height:clamp(28px,8vw,42px);font-size:17px}}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="label">LOTTO 6/45</div>
+<h1>오늘의 로또 번호</h1>
+<p class="intro">버튼을 누르면 1부터 45 사이의 숫자 중<br>중복 없는 번호 6개씩, 총 5개 조합을 추천합니다.</p>
+<div class="results" id="numbers" aria-label="추천 번호 5개 조합" aria-live="polite" aria-atomic="true"><div class="game"><div class="game-label">A 게임</div><div class="numbers"><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span></div></div><div class="game"><div class="game-label">B 게임</div><div class="numbers"><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span></div></div><div class="game"><div class="game-label">C 게임</div><div class="numbers"><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span></div></div><div class="game"><div class="game-label">D 게임</div><div class="numbers"><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span></div></div><div class="game"><div class="game-label">E 게임</div><div class="numbers"><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span><span class="ball empty">?</span></div></div></div>
+<button id="generate" type="button">로또 5게임 추천받기</button>
+<p class="status" id="status">행운의 번호를 뽑아보세요!</p>
+<p class="note">번호는 무작위로 생성되며 오름차순으로 표시됩니다.<br>당첨을 예측하거나 당첨 확률을 높이는 기능은 아닙니다.</p>
+<noscript><p>번호 추천 기능을 사용하려면 브라우저에서 JavaScript를 활성화해 주세요.</p></noscript>
+</main>
+<script>
+'use strict';
+// 나머지 연산의 편향을 피하기 위한 균등 난수 생성입니다.
+function randomBelow(max) {
+  const range = 4294967296;
+  const limit = range - (range % max);
+  const buffer = new Uint32Array(1);
+  do { window.crypto.getRandomValues(buffer); } while (buffer[0] >= limit);
+  return buffer[0] % max;
+}
+function pickNumbers() {
+  const pool = Array.from({ length: 45 }, (_, index) => index + 1);
+  // 부분 Fisher–Yates 섞기로 중복 없이 6개를 추출합니다.
+  for (let i = 0; i < 6; i++) {
+    const j = i + randomBelow(pool.length - i);
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, 6).sort((a, b) => a - b);
+}
+function ballColor(number) {
+  if (number <= 10) return 'yellow';
+  if (number <= 20) return 'blue';
+  if (number <= 30) return 'red';
+  if (number <= 40) return 'gray';
+  return 'green';
+}
+const button = document.getElementById('generate');
+const container = document.getElementById('numbers');
+const status = document.getElementById('status');
+button.addEventListener('click', () => {
+  try {
+    const games = [];
+    const seen = new Set();
+    while (games.length < 5) {
+      const numbers = pickNumbers();
+      const key = numbers.join(',');
+      if (!seen.has(key)) {
+        seen.add(key);
+        games.push(numbers);
+      }
+    }
+    container.replaceChildren(...games.map((numbers, index) => {
+      const game = document.createElement('div');
+      game.className = 'game';
+      const label = document.createElement('div');
+      label.className = 'game-label';
+      label.textContent = 'ABCDE'[index] + ' 게임';
+      const row = document.createElement('div');
+      row.className = 'numbers';
+      row.append(...numbers.map(number => {
+        const ball = document.createElement('span');
+        ball.className = 'ball ' + ballColor(number);
+        ball.textContent = number;
+        return ball;
+      }));
+      game.append(label, row);
+      return game;
+    }));
+    status.textContent = '5게임 추천 완료! 다시 누르면 모두 새로 뽑습니다.';
+    button.textContent = '새로운 5게임 추천받기';
+  } catch (error) {
+    status.textContent = '번호 생성에 실패했습니다. 최신 브라우저에서 다시 시도해 주세요.';
+  }
+});
+</script>
+</body>
+</html>
