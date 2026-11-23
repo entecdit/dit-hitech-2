@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>로또 번호 추천</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#eef3fa;color:#172c40;font-family:system-ui,'Apple SD Gothic Neo','Nanum Gothic',sans-serif}.card{width:min(100%,580px);background:white;padding:44px 28px;border-radius:24px;text-align:center;box-shadow:0 18px 60px #102b4512}.label{font-size:12px;font-weight:800;letter-spacing:.15em;color:#075bcc}h1{margin:12px 0;font-size:clamp(27px,6vw,36px);letter-spacing:-.05em}.intro{color:#4b6073;font-size:15px;line-height:1.7}.results{display:grid;gap:12px;margin:28px 0}.game{padding:12px 8px;border:1px solid #e1e7ef;border-radius:12px}.game-label{font-size:13px;font-weight:750;color:#4b6073;margin-bottom:8px}.numbers{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:78px;align-items:center;margin:0}.ball{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:white;font-size:24px;font-weight:800;box-shadow:inset 0 -4px 0 #00000012}.empty{background:#edf1f6;color:#64748b}.yellow{background:#936300}.blue{background:#0868b0}.red{background:#c33740}.gray{background:#626773}.green{background:#28723b}button{width:100%;border:0;border-radius:12px;background:#075bcc;color:white;padding:17px 20px;font:inherit;font-weight:750;font-size:17px;cursor:pointer}button:hover{background:#0349a8}button:focus-visible{outline:3px solid #b16f00;outline-offset:4px}.status{font-size:14px;color:#4b6073;min-height:24px;margin:16px 0}.note{border-top:1px solid #e1e7ef;padding-top:20px;margin:24px 0 0;color:#546274;font-size:12px;line-height:1.8}@media(max-width:480px){.card{padding:32px 18px}.numbers{gap:5px}.ball{width:clamp(28px,8vw,42px);height:clamp(28px,8vw,42px);font-size:17px}}
+*{box-sizing:border-box}:root{color-scheme:light;--page-bg:#eef3fa;--card-bg:#fff;--text:#172c40;--muted:#4b6073;--accent:#075bcc;--accent-hover:#0349a8;--border:#e1e7ef;--empty-bg:#edf1f6;--empty-text:#64748b;--shadow:#102b4512}body[data-theme="dark"]{color-scheme:dark;--page-bg:#111827;--card-bg:#1f2937;--text:#e5edf7;--muted:#b3c0d0;--accent:#5795f5;--accent-hover:#3478dc;--border:#3c4b60;--empty-bg:#344255;--empty-text:#d0d9e5;--shadow:#0008}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--page-bg);color:var(--text);font-family:system-ui,'Apple SD Gothic Neo','Nanum Gothic',sans-serif;transition:background-color .2s,color .2s}.card{width:min(100%,580px);background:var(--card-bg);padding:24px 28px 44px;border-radius:24px;text-align:center;box-shadow:0 18px 60px var(--shadow);transition:background-color .2s}.theme-toggle{display:block;width:auto;margin:0 0 22px auto;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--text);padding:9px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.theme-toggle:hover{background:var(--empty-bg)}.label{font-size:12px;font-weight:800;letter-spacing:.15em;color:var(--accent)}h1{margin:12px 0;font-size:clamp(27px,6vw,36px);letter-spacing:-.05em}.intro{color:var(--muted);font-size:15px;line-height:1.7}.results{display:grid;gap:12px;margin:28px 0}.game{padding:12px 8px;border:1px solid var(--border);border-radius:12px}.game-label{font-size:13px;font-weight:750;color:var(--muted);margin-bottom:8px}.numbers{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:78px;align-items:center;margin:0}.ball{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:white;font-size:24px;font-weight:800;box-shadow:inset 0 -4px 0 #00000012}.empty{background:var(--empty-bg);color:var(--empty-text)}.yellow{background:#936300}.blue{background:#0868b0}.red{background:#c33740}.gray{background:#626773}.green{background:#28723b}button:not(.theme-toggle){width:100%;border:0;border-radius:12px;background:var(--accent);color:white;padding:17px 20px;font:inherit;font-weight:750;font-size:17px;cursor:pointer}button:not(.theme-toggle):hover{background:var(--accent-hover)}button:focus-visible{outline:3px solid #b16f00;outline-offset:4px}.status{font-size:14px;color:var(--muted);min-height:24px;margin:16px 0}.note{border-top:1px solid var(--border);padding-top:20px;margin:24px 0 0;color:var(--muted);font-size:12px;line-height:1.8}@media(max-width:480px){.card{padding:20px 18px 32px}.numbers{gap:5px}.ball{width:clamp(28px,8vw,42px);height:clamp(28px,8vw,42px);font-size:17px}}
 </style>
 </head>
 <body>
 <main class="card">
+<button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">🌙 다크 모드</button>
 <div class="label">LOTTO 6/45</div>
 <h1>오늘의 로또 번호</h1>
 <p class="intro">버튼을 누르면 1부터 45 사이의 숫자 중<br>중복 없는 번호 6개씩, 총 5개 조합을 추천합니다.</p>
@@ -48,6 +49,18 @@ function ballColor(number) {
 const button = document.getElementById('generate');
 const container = document.getElementById('numbers');
 const status = document.getElementById('status');
+const themeToggle = document.getElementById('theme-toggle');
+const savedTheme = localStorage.getItem('lotto-theme');
+if (savedTheme === 'dark') document.body.dataset.theme = 'dark';
+themeToggle.setAttribute('aria-pressed', String(document.body.dataset.theme === 'dark'));
+themeToggle.textContent = document.body.dataset.theme === 'dark' ? '☀️ 화이트 모드' : '🌙 다크 모드';
+themeToggle.addEventListener('click', () => {
+  const isDark = document.body.dataset.theme !== 'dark';
+  document.body.dataset.theme = isDark ? 'dark' : 'light';
+  localStorage.setItem('lotto-theme', isDark ? 'dark' : 'light');
+  themeToggle.setAttribute('aria-pressed', String(isDark));
+  themeToggle.textContent = isDark ? '☀️ 화이트 모드' : '🌙 다크 모드';
+});
 button.addEventListener('click', () => {
   try {
     const games = [];
